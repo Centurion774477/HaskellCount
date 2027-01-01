@@ -68,10 +68,38 @@ changeCount original (Singular s) =
 
 changeCount original _ = original
 
+-- Append a number to a phrase:
+-- withNumber cityNoun 0 => "no cities"
+-- withNumber cityNoun 1 => "1 city"
+-- withNumber cityNoun 2 => "2 cities"
+withNumber :: Show c => Noun -> Count c -> [Char]
+withNumber noun count =
+        case count of
+                NothingAtAll -> "no " ++ plural noun
+                Singular _   -> "1 " ++ singular noun
+                Plural _     -> show count ++ " " ++ plural noun
+
+-- listNames ["Boston", "Stockholm", "Copenhagen"] yields "Boston, Stockholm and Copenhagen"
+-- listNames ["Boston", "Stockholm"] yields "Boston and Stockholm"
+-- listNames ["Boston"] yields "Boston"
+listNames :: [String] -> String
+listNames []  = ""
+listNames [x] = x
+listNames xs  = unwords (init xs) ++ " and " ++ last xs
+
+-- verbFor 1 ("is", "are") yields "is"
+-- verbFor 2 ("is", "are") yields "are"
+verbFor :: Int -> (String, String) -> String
+verbFor count verbs =
+        case count of
+                1 -> singularVerb
+                _ -> pluralVerb
+        where (singularVerb, pluralVerb) = verbs
+
 main :: IO ()
 main = do
     let count   = matchCount "city" "cities" cities
     let message = matchWord count "is" "are"
     putStrLn $ theseThis count ++ message ++ " great!"
 
-    where cities = []
+    where cities = [] -- change this to play with the counts; in practice this would be more dynamic.
